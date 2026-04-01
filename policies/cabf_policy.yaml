@@ -31,6 +31,8 @@ lint:
   fail_severities:
     - "error"
     - "fatal"
+  enable_asn1parse: false
+  fail_on_asn1_error: true
 
 dcv:
   required: false
@@ -49,7 +51,13 @@ rfc5280:
   require_subject_key_identifier: false
   require_authority_key_identifier: false
   allowed_critical_extensions: []
+  require_path_issuer_subject_match: false
+  require_path_aki_ski_match: false
 
 opa:
   enabled: false
   policy_file: "policies/rego/validity.rego"
+
+issuance:
+  require_hsm_attestation: false
+  min_fips_level: 2
