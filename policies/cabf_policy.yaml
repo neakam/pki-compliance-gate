@@ -61,3 +61,12 @@ opa:
 issuance:
   require_hsm_attestation: false
   min_fips_level: 2
+
+crypto_transition:
+  enabled: false
+  target_max_validity_days: 90
+  target_min_rsa_bits: 3072
+  approved_signature_algorithms:
+    - "sha256"
+    - "sha384"
+    - "sha512"
