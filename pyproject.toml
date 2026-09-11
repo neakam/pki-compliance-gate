@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pki-compliance-gate"
-version = "0.2.0"
+version = "0.2.1"
 description = "Automated PKI Compliance Engine for X.509 certificates and Policy-as-Code governance"
 readme = "README.md"
 authors = [{ name = "Thulisa Nikani", email = "hello@neakam.com" }]
@@ -41,7 +41,7 @@ package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["certguard*"]
+include = ["certguard", "certguard.*"]
 
 [tool.setuptools.package-data]
 "certguard.data" = ["*.yaml"]
