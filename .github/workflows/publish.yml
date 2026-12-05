@@ -42,7 +42,7 @@ jobs:
         run: gh release upload "$RELEASE_TAG" dist/* --clobber
 
   publish-pypi:
-    if: ${{ github.repository == 'thulisa-n/pki-compliance-gate' && github.event_name == 'release' && vars.PYPI_PUBLISH_ENABLED == 'true' }}
+    if: ${{ github.repository == 'neakam/pki-compliance-gate' && github.event_name == 'release' && vars.PYPI_PUBLISH_ENABLED == 'true' }}
     needs: build
     runs-on: ubuntu-latest
     environment:

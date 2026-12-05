@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/thulisa-n/pki-compliance-gate/blob/main/src/certguard/data/compliance-report-2.0.schema.json",
+  "$id": "https://github.com/neakam/pki-compliance-gate/blob/main/src/certguard/data/compliance-report-2.0.schema.json",
   "title": "CertGuard compliance report",
   "description": "Report schema 2.0. Additive fields (verdict_digest, input_kind, trust_scope) are optional for older producers and required of this engine.",
   "type": "object",

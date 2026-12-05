@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_REPOSITORY = "thulisa-n/pki-compliance-gate"
+PUBLIC_REPOSITORY = "neakam/pki-compliance-gate"
 ENTERPRISE_ROOTS = (
     ".enterprise-repository",
     "docs/private",

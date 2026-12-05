@@ -23,4 +23,4 @@ def test_public_distribution_only_discovers_core_namespace() -> None:
 def test_pypi_job_is_pinned_to_public_repository() -> None:
     workflow = Path(".github/workflows/publish.yml").read_text(encoding="utf-8")
 
-    assert "github.repository == 'thulisa-n/pki-compliance-gate'" in workflow
+    assert "github.repository == 'neakam/pki-compliance-gate'" in workflow

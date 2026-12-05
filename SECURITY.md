@@ -13,7 +13,7 @@ Action, or published wheel.
 
 Use GitHub private vulnerability reporting:
 
-https://github.com/thulisa-n/pki-compliance-gate/security/advisories/new
+https://github.com/neakam/pki-compliance-gate/security/advisories/new
 
 Include the engine version (`neakam --version`), the policy file, a
 minimized PEM or CSR if you can share one, and the report JSON (redact hostnames

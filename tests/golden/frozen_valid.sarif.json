@@ -9,7 +9,7 @@
           "fullName": "Neakam (PKI Compliance Gate)",
           "version": "0.2.9",
           "semanticVersion": "0.2.9",
-          "informationUri": "https://github.com/thulisa-n/pki-compliance-gate",
+          "informationUri": "https://github.com/neakam/pki-compliance-gate",
           "rules": [
             {
               "id": "certificate_expiry_window",
