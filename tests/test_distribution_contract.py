@@ -44,7 +44,7 @@ def test_readme_action_tag_matches_the_packaged_version() -> None:
     """Stop the README pointing at a tag that does not exist.
 
     Before 0.2.0 the README told Marketplace users
-    ``uses: thulisa-n/pki-compliance-gate@v0.1.3`` while the newest tag in the
+    ``uses: neakam/pki-compliance-gate@v0.1.3`` while the newest tag in the
     repository was v0.1.2. Asserting Action pins, pip pins, and the release
     badge agree with ``pyproject.toml`` makes that drift a test failure.
     """

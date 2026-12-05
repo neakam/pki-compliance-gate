@@ -1,7 +1,7 @@
 # Neakam
 
-[![Compliance Gate](https://github.com/thulisa-n/pki-compliance-gate/actions/workflows/compliance.yml/badge.svg)](https://github.com/thulisa-n/pki-compliance-gate/actions/workflows/compliance.yml)
-[![Security Scans](https://github.com/thulisa-n/pki-compliance-gate/actions/workflows/security-scans.yml/badge.svg)](https://github.com/thulisa-n/pki-compliance-gate/actions/workflows/security-scans.yml)
+[![Compliance Gate](https://github.com/neakam/pki-compliance-gate/actions/workflows/compliance.yml/badge.svg)](https://github.com/neakam/pki-compliance-gate/actions/workflows/compliance.yml)
+[![Security Scans](https://github.com/neakam/pki-compliance-gate/actions/workflows/security-scans.yml/badge.svg)](https://github.com/neakam/pki-compliance-gate/actions/workflows/security-scans.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue)
 ![Release](https://img.shields.io/badge/release-v0.2.9-blue)
@@ -40,7 +40,7 @@ current source version.
 steps:
   - uses: actions/checkout@v4
   - name: Run PKI Compliance Gate
-    uses: thulisa-n/pki-compliance-gate@v0.2.9
+    uses: neakam/pki-compliance-gate@v0.2.9
     with:
       cert: path/to/server.crt
       as-of: '2026-09-18'
