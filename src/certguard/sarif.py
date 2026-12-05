@@ -33,7 +33,7 @@ SARIF_SCHEMA = (
     "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/"
     "Schemata/sarif-schema-2.1.0.json"
 )
-INFORMATION_URI = "https://github.com/thulisa-n/pki-compliance-gate"
+INFORMATION_URI = "https://github.com/neakam/pki-compliance-gate"
 
 #: CertGuard severity -> SARIF level.
 _LEVEL_BY_SEVERITY: dict[str, str] = {
