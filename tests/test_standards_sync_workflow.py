@@ -42,13 +42,21 @@ def test_workflow_never_falls_back_to_the_default_token() -> None:
     assert "pull-requests: write" in workflow
 
 
-def test_gitleaks_workflow_can_read_pull_requests() -> None:
+def test_gitleaks_workflow_uses_pinned_cli_without_org_license() -> None:
+    """Org-hosted repos cannot use gitleaks-action without a paid license."""
     workflow = SECRETS_SCAN.read_text(encoding="utf-8")
-    assert "gitleaks/gitleaks-action@" in workflow
+    assert "gitleaks/gitleaks-action@" not in workflow
+    assert "GITLEAKS_LICENSE" not in workflow
+    assert 'GITLEAKS_VERSION: "8.30.1"' in workflow
+    assert (
+        "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        in workflow
+    )
+    assert "gitleaks detect --source . --verbose --redact --exit-code 1" in workflow
     permissions = workflow.split("permissions:", 1)[1].split("concurrency:", 1)[0]
-    assert "pull-requests: read" in permissions
     assert "contents: read" in permissions
-    assert "security-events: write" in permissions
+    assert "pull-requests:" not in permissions
+    assert "security-events:" not in permissions
 
 
 def test_review_pull_request_present_is_success(tmp_path: Path) -> None:
