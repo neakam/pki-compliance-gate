@@ -46,7 +46,7 @@ def test_gitleaks_workflow_uses_pinned_cli_without_org_license() -> None:
     """Org-hosted repos cannot use gitleaks-action without a paid license."""
     workflow = SECRETS_SCAN.read_text(encoding="utf-8")
     assert "gitleaks/gitleaks-action@" not in workflow
-    assert "secrets.GITLEAKS_LICENSE" not in workflow
+    assert "GITLEAKS_LICENSE" not in workflow
     assert 'GITLEAKS_VERSION: "8.30.1"' in workflow
     assert (
         "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
