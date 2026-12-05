@@ -32,6 +32,9 @@ Require every check below. A red one blocks the merge.
 | `fixture-matrix` | Code Quality | Real certificate fixtures through the `neakam` CLI |
 | `strict-profile-smoke` | Code Quality | Strict profile through the `neakam` CLI |
 | `sast-and-deps` | Security Scans | Bandit and pip-audit, medium and above |
+| `osv-scanner` | Security Scanners | OSV-Scanner on the requirements lockfiles |
+| `semgrep` | Security Scanners | Semgrep CLI, ERROR severity, metrics off |
+| `zizmor` | Security Scanners | zizmor on `.github/workflows`, regular persona |
 | `run-compliance` | Compliance Gate | Engine run, zlint, OPA, SBOM |
 | `analyze` | CodeQL | Code scanning. The matrix may show as `analyze (python)` |
 | `wheel-smoke` | Distribution Contract | Wheel install and `neakam doctor` |
@@ -40,8 +43,8 @@ Require every check below. A red one blocks the merge.
 `standards-pr-guard` and `docs-render` run only when their paths change. Require
 them as well if the ruleset can mark a check required only when it reports.
 
-Secret Detection, Security Scans, and CodeQL start with the test chain so a
-green pull request is not stuck behind a serial scan. Code Quality still orders
+Secret Detection, Security Scans, Security Scanners, and CodeQL start with
+the test chain so a green pull request is not stuck behind a serial scan. Code Quality still orders
 ruff, then unit tests, then the fixture jobs.
 
 ## Squash merges

@@ -28,6 +28,41 @@ the standards-sync pull request, are merged by hand after review. Branch
 protection on `main` should require the CI checks and one approval. See
 [docs/BRANCH_PROTECTION.md](docs/BRANCH_PROTECTION.md).
 
+## Secret scan before commit
+
+Pull requests already run gitleaks in `secrets-scan.yml`. The same scanner is
+available as a pre-commit hook pinned to gitleaks `v8.30.1` in
+`.pre-commit-config.yaml`. The official hook builds that release with Go, so
+Go must be on `PATH` (`brew install go` on macOS).
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install pre-commit
+pre-commit install
+pre-commit run gitleaks --all-files
+```
+
+A clean hook prints `Detect hardcoded secrets` and `Passed`.
+`.gitleaks.toml` keeps the default rules and allowlists one reviewed false
+positive: the `private_key = ... os.getenv("CERTGUARD_SIGNING_PRIVATE_KEY")`
+assignment in `src/certguard/release_provenance.py` is not a literal key.
+
+## Semgrep
+
+The pull request job runs Semgrep CLI 1.188.0 with `--metrics=off` and the
+local rules in `.semgrep/`. It does not log in to Semgrep Cloud and does not
+read `SEMGREP_APP_TOKEN`. Run the same scan locally:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install 'semgrep==1.188.0'
+semgrep scan --metrics=off --error --severity ERROR --config .semgrep src scripts tests
+```
+
+A clean scan prints `Findings: 0` and exits 0.
+
 ## Run Tests
 
 ```bash
@@ -100,13 +135,15 @@ framework dependencies they imply appear in this repository.
 ## CI Workflow Inventory
 
 Gates run fastest first inside Code Quality: ruff, then unit tests, then the
-neakam fixture jobs. Secret detection and Bandit/pip-audit start immediately in
-their own workflows. Branch protection settings are in
+neakam fixture jobs. Secret detection, Bandit/pip-audit, and the
+OSV-Scanner, Semgrep, and zizmor jobs start immediately in their own
+workflows. Branch protection settings are in
 [docs/BRANCH_PROTECTION.md](docs/BRANCH_PROTECTION.md).
 
 - `code-quality.yml`
 - `secrets-scan.yml`
 - `security-scans.yml`
+- `security-scanners.yml`
 - `compliance.yml`
 - `codeql.yml`
 - `distribution.yml`

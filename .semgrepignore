@@ -1,0 +1,10 @@
+# Replaces Semgrep's built-in ignore, which skips tests/.
+# This gate scans src, scripts, and tests. Build output and local environments stay out.
+.venv/
+venv/
+build/
+dist/
+artifacts/
+*.egg-info/
+.pytest_cache/
+__pycache__/

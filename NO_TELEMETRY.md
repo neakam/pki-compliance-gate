@@ -33,6 +33,13 @@ not open a connection.
 Setting `endpoint` on the GitHub Action with `mode: apisec` is the same opt-in:
 the Action adds `--allow-network` only in that case.
 
+## CI scanners
+
+Gitleaks, OSV-Scanner, Semgrep, and zizmor run in GitHub Actions only. They
+are not imported by `neakam` and they do not run when you evaluate a
+certificate. The Semgrep job sets `--metrics=off` and does not log in to
+Semgrep Cloud.
+
 ## Maintainer script
 
 `scripts/sync_cabf_baseline.py` is not installed as a console script. It

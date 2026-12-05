@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
@@ -67,6 +69,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
@@ -80,7 +84,10 @@ jobs:
           python scripts/generate_test_certificates.py
       - name: Run repository Action as a consumer
         id: gate
-        uses: ./
+        # Root action.yml has no subpath. GitHub rejects a bare `$/` reference,
+        # and owner/repo@sha does not resolve the pull_request merge commit, so
+        # action-smoke keeps the workspace checkout.
+        uses: ./ # zizmor: ignore[self-repository]
         with:
           cert: tests/certificates/valid_cert.pem
           report: /tmp/action-compliance-report.json

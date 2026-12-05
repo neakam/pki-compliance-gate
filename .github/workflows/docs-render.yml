@@ -25,15 +25,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Resolve base reference
         id: base
         env:
+          EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "$EVENT_NAME" = "pull_request" ]; then
             candidate="$PR_BASE_SHA"
           else
             candidate="$PUSH_BEFORE_SHA"
@@ -52,9 +54,11 @@ jobs:
           python-version: "3.11"
 
       - name: Generate DOCX/PDF final and redline docs
+        env:
+          BASE_REF: ${{ steps.base.outputs.ref }}
         run: |
           python scripts/generate_docs_artifacts.py \
-            --base-ref "${{ steps.base.outputs.ref }}" \
+            --base-ref "$BASE_REF" \
             --output-dir artifacts/docs
 
       - name: Upload rendered doc artifacts

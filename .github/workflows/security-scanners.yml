@@ -1,0 +1,85 @@
+name: Security Scanners
+
+# OSV-Scanner, Semgrep, and zizmor. They start with the other pull request
+# workflows. Dependabot is unchanged. None of these jobs adds a secret.
+# Semgrep is the open-source CLI with metrics off. It does not log in to
+# Semgrep Cloud and it does not read an app token.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scanners-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  osv-scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # google/osv-scanner-action v2.7.1. The reusable workflow always requests
+      # the security-events write permission for a SARIF upload. This job calls
+      # the scanner action at that same release commit and does not upload SARIF.
+      # The image entrypoint splits scan-args on newlines and passes them to
+      # osv-scanner. A non-zero exit fails the job when a known vulnerability
+      # is present. Exit 128 (no lockfile) is not used here: both files exist.
+      - name: Scan requirements lockfiles
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=requirements.txt:requirements.txt
+            --lockfile=requirements.txt:requirements-dev.txt
+
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # semgrep/semgrep:1.188.0 linux/amd64 image manifest. Local rules only,
+      # so the CLI does not fetch the registry. --metrics=off is also set in
+      # the environment. No Semgrep App token is provided.
+      - name: Semgrep ERROR rules
+        env:
+          SEMGREP_SEND_METRICS: "off"
+        run: |
+          docker run --rm \
+            -e SEMGREP_SEND_METRICS=off \
+            -v "${GITHUB_WORKSPACE}:/src" \
+            -w /src \
+            --entrypoint semgrep \
+            semgrep/semgrep@sha256:fd7955367751400a1c38cda93a251b855bdf76fd11f6e14c3463b3b76f5ba2cc \
+            scan --metrics=off --error --severity ERROR --config .semgrep src scripts tests
+
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # advanced-security false makes the action fail the job on findings.
+      # The default advanced-security mode uploads SARIF and does not fail.
+      # online-audits false keeps the job on contents: read with no token.
+      - name: Audit workflows
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          inputs: .github/workflows
+          collect: workflows
+          persona: regular
+          version: "1.33.1"
+          advanced-security: "false"
+          online-audits: "false"

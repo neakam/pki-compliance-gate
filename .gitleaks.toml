@@ -1,0 +1,14 @@
+title = "pki-compliance-gate"
+
+# Keep the default gitleaks rules. This file only records reviewed false positives.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Reviewed false positives. Not committed secrets."
+regexTarget = "line"
+regexes = [
+  # Variable assignment. The value is the caller argument or CERTGUARD_SIGNING_PRIVATE_KEY.
+  # generic-api-key matches the identifier, not a literal key. gitleaks 8.30.1.
+  '''private_key = signing_private_key_b64 or os\.getenv\("CERTGUARD_SIGNING_PRIVATE_KEY"\)''',
+]

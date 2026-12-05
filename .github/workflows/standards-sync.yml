@@ -22,6 +22,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: main
 
@@ -52,15 +53,19 @@ jobs:
       - name: Detect CAB Forum baseline change
         id: detect
         continue-on-error: true
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           python scripts/sync_cabf_baseline.py \
             --fetch \
-            --source-url "https://raw.githubusercontent.com/cabforum/servercert/${{ steps.source.outputs.sha }}/docs/BR.md" \
+            --source-url "https://raw.githubusercontent.com/cabforum/servercert/${SOURCE_SHA}/docs/BR.md" \
             --fail-on-change
 
       - name: Report detection outcome
+        env:
+          DETECT_OUTCOME: ${{ steps.detect.outcome }}
         run: |
-          if [ "${{ steps.detect.outcome }}" = "failure" ]; then
+          if [ "$DETECT_OUTCOME" = "failure" ]; then
             echo "Upstream Baseline Requirements changed."
             echo "A human must review policies/standards_baseline.yaml."
           else
