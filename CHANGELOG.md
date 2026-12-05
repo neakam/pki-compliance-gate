@@ -5,6 +5,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Repository paths and the PyPI publish `github.repository` guard now use
+  `neakam/pki-compliance-gate` after the GitHub org transfer. Secret Detection
+  runs the pinned gitleaks CLI v8.30.1 (checksum-verified) instead of
+  `gitleaks-action`, which requires a paid org license. No version bump.
+
 ### Added
 
 - Pull requests run OSV-Scanner on the hash-pinned requirements, Semgrep CLI
