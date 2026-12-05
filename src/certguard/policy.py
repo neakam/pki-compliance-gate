@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import copy
 import hashlib
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+from certguard.validity_schedule import parse_max_validity_schedule
 
 #: Version of the policy YAML structure this build understands. Recorded in
 #: reports so a finding can be traced to the schema that produced it.
@@ -190,6 +193,8 @@ def _validate_policy(policy: dict[str, Any]) -> None:
             "Policy key 'trust.scope' must be one of: public, private, auto."
         )
 
+    _validate_max_validity_schedule(policy["certificate"])
+
 
 def _apply_defaults(policy: dict[str, Any]) -> None:
     policy.setdefault("metadata", {})
@@ -285,6 +290,71 @@ def _apply_defaults(policy: dict[str, Any]) -> None:
         explicit_scope = False
     policy.setdefault("_meta", {})
     policy["_meta"]["trust_scope_explicit"] = explicit_scope
+
+
+def _validate_max_validity_schedule(certificate: dict[str, Any]) -> None:
+    """Optional SC-081v3 schedule; absent means legacy plain max_validity_days."""
+    raw = certificate.get("max_validity_schedule")
+    if raw is None:
+        return
+    if not isinstance(raw, list):
+        raise PolicyValidationError(
+            "Policy key 'certificate.max_validity_schedule' must be a list."
+        )
+    if not raw:
+        raise PolicyValidationError(
+            "Policy key 'certificate.max_validity_schedule' must not be empty "
+            "when present."
+        )
+    seen_effective: set[date] = set()
+    for index, entry in enumerate(raw):
+        if not isinstance(entry, dict):
+            raise PolicyValidationError(
+                f"Policy key 'certificate.max_validity_schedule[{index}]' "
+                "must be an object."
+            )
+        effective = entry.get("effective")
+        if isinstance(effective, datetime):
+            effective_date = effective.date()
+        elif isinstance(effective, date):
+            effective_date = effective
+        elif isinstance(effective, str):
+            try:
+                effective_date = date.fromisoformat(effective.strip())
+            except ValueError as exc:
+                raise PolicyValidationError(
+                    f"Policy key 'certificate.max_validity_schedule[{index}]"
+                    ".effective' must be an ISO date (YYYY-MM-DD)."
+                ) from exc
+        else:
+            raise PolicyValidationError(
+                f"Policy key 'certificate.max_validity_schedule[{index}]"
+                ".effective' must be an ISO date (YYYY-MM-DD)."
+            )
+        if effective_date in seen_effective:
+            raise PolicyValidationError(
+                "Policy key 'certificate.max_validity_schedule' has duplicate "
+                f"effective date {effective_date.isoformat()}."
+            )
+        seen_effective.add(effective_date)
+        max_days = entry.get("max_validity_days")
+        if isinstance(max_days, bool) or not isinstance(max_days, int):
+            raise PolicyValidationError(
+                f"Policy key 'certificate.max_validity_schedule[{index}]"
+                ".max_validity_days' must be of type int."
+            )
+        if max_days <= 0:
+            raise PolicyValidationError(
+                f"Policy key 'certificate.max_validity_schedule[{index}]"
+                ".max_validity_days' must be greater than zero."
+            )
+    # Touch the parser so an invalid-but-typed schedule still fails closed if
+    # the helper rejects every row (should not happen after the checks above).
+    if not parse_max_validity_schedule(raw):
+        raise PolicyValidationError(
+            "Policy key 'certificate.max_validity_schedule' produced no usable "
+            "phases."
+        )
 
 
 def _require_key_type(

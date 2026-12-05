@@ -12,6 +12,13 @@ def test_policy_loader_accepts_current_policy() -> None:
     policy_path = Path("policies/cabf_policy.yaml")
     policy = load_policy(policy_path)
     assert policy["certificate"]["max_validity_days"] == 200
+    schedule = {
+        entry["effective"]: entry["max_validity_days"]
+        for entry in policy["certificate"]["max_validity_schedule"]
+    }
+    assert schedule["2026-03-15"] == 200
+    assert schedule["2027-03-15"] == 100
+    assert schedule["2029-03-15"] == 47
 
 
 def test_policy_loader_rejects_missing_required_section(tmp_path: Path) -> None:

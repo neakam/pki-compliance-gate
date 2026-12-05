@@ -115,12 +115,14 @@ class ComplianceGateEngine:
         Persistence is a separate step so a hosted API can return a verdict
         without creating a throwaway directory per request.
         """
+        as_of_explicit = evaluated_at is not None
         evaluated_at_dt = resolve_evaluated_at(evaluated_at)
 
         parser_result = self.parser_agent.run(
             {
                 "cert_path": str(cert_path),
                 "evaluated_at": evaluated_at_dt,
+                "as_of_explicit": as_of_explicit,
                 "input_kind": input_kind,
             }
         )
