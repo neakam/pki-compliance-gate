@@ -12,6 +12,17 @@ This project follows [Semantic Versioning](https://semver.org/).
   on `.github/workflows`. A gitleaks pre-commit hook is pinned to v8.30.1.
   No product dependency or version change.
 
+## [0.2.9] - 2026-12-05
+
+### Fixed
+
+- CAB-BR-6.3.2 maximum validity is date-aware per CA/B Forum Ballot SC-081v3.
+  `certificate.max_validity_schedule` selects 398 / 200 / 100 / 47 days from the
+  certificate `notBefore` (issuance). CLI `--as-of` remains an optional override
+  for the selection date. The check explanation reports the applied limit and
+  its effective date. A plain `max_validity_days` policy still loads. This
+  supports evidence for BR 6.3.2 schedule phases; it is not a compliance claim.
+
 ## [0.2.8] - 2026-11-21
 
 ### Changed
