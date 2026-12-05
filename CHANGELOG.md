@@ -5,6 +5,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Pull requests run OSV-Scanner on the hash-pinned requirements, Semgrep CLI
+  1.188.0 (`--metrics=off`, ERROR severity, local rules), and zizmor 1.33.1
+  on `.github/workflows`. A gitleaks pre-commit hook is pinned to v8.30.1.
+  No product dependency or version change.
+
 ## [0.2.8] - 2026-11-21
 
 ### Changed

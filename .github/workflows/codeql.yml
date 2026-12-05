@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -51,9 +53,11 @@ jobs:
 
       - name: Capture CodeQL run metadata
         if: always()
+        env:
+          CODE_SCANNING_UPLOAD: ${{ (github.event.repository.visibility == 'public' || vars.CODE_SCANNING_UPLOAD == 'true') && 'enabled' || 'artifact-only' }}
         run: |
           mkdir -p artifacts/codeql
-          echo "code_scanning_upload=${{ (github.event.repository.visibility == 'public' || vars.CODE_SCANNING_UPLOAD == 'true') && 'enabled' || 'artifact-only' }}" > artifacts/codeql/upload-mode.txt
+          echo "code_scanning_upload=${CODE_SCANNING_UPLOAD}" > artifacts/codeql/upload-mode.txt
           {
             echo "run_id=${GITHUB_RUN_ID}"
             echo "run_attempt=${GITHUB_RUN_ATTEMPT}"
