@@ -1,0 +1,7 @@
+# Local secret scan. Pull requests are still gated by .github/workflows/secrets-scan.yml.
+# rev is the official gitleaks release tag. The hook builds that tag with Go.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

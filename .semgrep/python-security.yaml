@@ -1,0 +1,195 @@
+# High-signal Semgrep rules for command and code injection, unsafe
+# deserialization, weak cryptography, and authorization bypasses.
+#
+# Gate: semgrep scan --metrics=off --error --severity ERROR --config .semgrep
+# Semgrep 1.188.0 with the upstream p/python and p/security-audit packs, limited
+# to ERROR, reported no findings on this tree. Nothing in those packs is
+# disabled. WARNING and INFO rules are not part of this gate.
+#
+# Not included: a generic `verify_mode = ssl.CERT_NONE` pattern. The only
+# assignment is `_build_inspection_context` in
+# src/certguard/agents/api_tls_posture.py, which reads a certificate that
+# already failed verification and does not trust it. The upstream ERROR rules
+# flag `ssl._create_unverified_context` and `wrap_socket(..., cert_reqs=CERT_NONE)`,
+# which this tree does not use. Those narrower patterns are below.
+rules:
+  - id: command-injection-shell
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Do not run a command through a shell. Pass an argument list to
+      subprocess so untrusted input cannot change the command.
+    metadata:
+      category: injection
+      cwe: "CWE-78"
+      confidence: HIGH
+    pattern-either:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+      - pattern: os.popen2(...)
+      - pattern: os.popen3(...)
+      - pattern: os.popen4(...)
+      - pattern: commands.getoutput(...)
+      - pattern: commands.getstatusoutput(...)
+
+  - id: code-injection-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: Do not evaluate dynamic code with eval or exec.
+    metadata:
+      category: injection
+      cwe: "CWE-95"
+      confidence: HIGH
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: >-
+      pickle and unsafe YAML loaders can execute code from their input.
+      Use yaml.safe_load for YAML. Do not unpickle untrusted bytes.
+    metadata:
+      category: injection
+      cwe: "CWE-502"
+      confidence: HIGH
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: _pickle.load(...)
+      - pattern: _pickle.loads(...)
+      - pattern: dill.load(...)
+      - pattern: dill.loads(...)
+      - pattern: shelve.open(...)
+      - pattern: yaml.unsafe_load(...)
+      - pattern: yaml.unsafe_load_all(...)
+      - pattern: yaml.load(..., Loader=yaml.Loader, ...)
+      - pattern: yaml.load(..., Loader=yaml.UnsafeLoader, ...)
+      - pattern: yaml.load(..., Loader=yaml.CLoader, ...)
+      - pattern: yaml.load(..., Loader=yaml.FullLoader, ...)
+      - pattern: yaml.load_all(..., Loader=yaml.Loader, ...)
+      - pattern: yaml.load_all(..., Loader=yaml.UnsafeLoader, ...)
+      - pattern: yaml.load_all(..., Loader=yaml.CLoader, ...)
+
+  - id: sql-injection-string-build
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Do not build SQL with an f-string, percent formatting, or str.format.
+      Pass parameters to the driver instead.
+    metadata:
+      category: injection
+      cwe: "CWE-89"
+      confidence: HIGH
+    pattern-either:
+      - pattern: $CURSOR.execute(f"...")
+      - pattern: $CURSOR.executemany(f"...")
+      - pattern: $CURSOR.execute("..." % ...)
+      - pattern: $CURSOR.executemany("..." % ...)
+      - pattern: $CURSOR.execute("...".format(...))
+      - pattern: $CURSOR.executemany("...".format(...))
+
+  - id: weak-hash
+    languages: [python]
+    severity: ERROR
+    message: >-
+      MD5 and SHA-1 are not collision resistant. Use SHA-256 or stronger
+      for a security digest.
+    metadata:
+      category: crypto
+      cwe: "CWE-328"
+      confidence: HIGH
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+      - pattern: hashlib.new("md5", ...)
+      - pattern: hashlib.new("sha1", ...)
+      - pattern: hashlib.new("MD5", ...)
+      - pattern: hashlib.new("SHA1", ...)
+      - pattern: hashlib.new('md5', ...)
+      - pattern: hashlib.new('sha1', ...)
+      - pattern: hashlib.new('MD5', ...)
+      - pattern: hashlib.new('SHA1', ...)
+
+  - id: unauthenticated-cipher-mode
+    languages: [python]
+    severity: ERROR
+    message: >-
+      ECB does not authenticate ciphertext and leaks repeated blocks.
+      Use an authenticated mode such as AES-GCM.
+    metadata:
+      category: crypto
+      cwe: "CWE-327"
+      confidence: HIGH
+    pattern-either:
+      - pattern: modes.ECB(...)
+      - pattern: AES.MODE_ECB
+      - pattern: Cipher(..., modes.ECB(), ...)
+
+  - id: jwt-unverified-or-none
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Do not accept a JWT with signature verification off or with the
+      none algorithm.
+    metadata:
+      category: authz
+      cwe: "CWE-347"
+      confidence: HIGH
+    pattern-either:
+      - pattern: jwt.decode(..., verify=False, ...)
+      - pattern: 'jwt.decode(..., options={"verify_signature": False}, ...)'
+      - pattern: jwt.decode(..., algorithms=["none"], ...)
+      - pattern: jwt.decode(..., algorithms=["None"], ...)
+      - pattern: jwt.encode(..., algorithm="none", ...)
+      - pattern: jwt.encode(..., algorithm="None", ...)
+
+  - id: tls-verification-disabled
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Do not disable TLS certificate verification. This pattern does not
+      match an SSLContext whose verify_mode is set after creation.
+    metadata:
+      category: crypto
+      cwe: "CWE-295"
+      confidence: HIGH
+    pattern-either:
+      - pattern: ssl._create_unverified_context(...)
+      - pattern: ssl._create_default_https_context = ssl._create_unverified_context
+      - pattern: ssl.wrap_socket(..., cert_reqs=ssl.CERT_NONE, ...)
+      - pattern: ssl.wrap_socket(..., cert_reqs=ssl.CERT_OPTIONAL, ...)
+      - pattern: requests.get(..., verify=False, ...)
+      - pattern: requests.post(..., verify=False, ...)
+      - pattern: requests.put(..., verify=False, ...)
+      - pattern: requests.patch(..., verify=False, ...)
+      - pattern: requests.delete(..., verify=False, ...)
+      - pattern: requests.head(..., verify=False, ...)
+      - pattern: requests.request(..., verify=False, ...)
+      - pattern: httpx.get(..., verify=False, ...)
+      - pattern: httpx.post(..., verify=False, ...)
+      - pattern: httpx.request(..., verify=False, ...)
+
+  - id: authz-csrf-or-permission-bypass
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Do not turn off CSRF checks or leave a view with empty or AllowAny
+      permissions. Name the authorization policy on the view.
+    metadata:
+      category: authz
+      cwe: "CWE-862"
+      confidence: HIGH
+    pattern-either:
+      - pattern: |
+          @csrf_exempt
+          def $FUNC(...):
+            ...
+      - pattern: permission_classes = []
+      - pattern: authentication_classes = []
+      - pattern: permission_classes = [AllowAny]
+      - pattern: permission_classes = (AllowAny,)
+      - pattern: authentication_classes = [AllowAny]
+      - pattern: $APP.run(..., debug=True, ...)
