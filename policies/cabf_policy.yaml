@@ -29,7 +29,21 @@ terms:
     summary: "CAs MUST verify applicant control of the domain using approved DCV methods."
 
 certificate:
+  # Legacy plain ceiling kept for OPA export, standards watch, and older
+  # profiles. When max_validity_schedule is present, CAB-BR-6.3.2 uses the
+  # phase whose effective date is on or before the certificate notBefore
+  # (issuance), or CLI --as-of when that override is set.
   max_validity_days: 200
+  # CA/B Forum Ballot SC-081v3 schedule (BR 6.3.2). Limit applies to issuance.
+  max_validity_schedule:
+    - effective: "2020-09-01"
+      max_validity_days: 398
+    - effective: "2026-03-15"
+      max_validity_days: 200
+    - effective: "2027-03-15"
+      max_validity_days: 100
+    - effective: "2029-03-15"
+      max_validity_days: 47
   require_san: true
   # Expiry enforcement is on by default from policy schema 2.0. Before this,
   # only the LENGTH of the validity window was checked, so a certificate that

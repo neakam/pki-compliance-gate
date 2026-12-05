@@ -28,6 +28,9 @@ MAX_VALIDITY_DAYS = 200
 def _policy_with_max(tmp_path: Path, max_days: int) -> Path:
     policy = yaml.safe_load(POLICY_PATH.read_text(encoding="utf-8"))
     policy["certificate"]["max_validity_days"] = max_days
+    # Plain-ceiling tests: drop the dated schedule so only max_validity_days
+    # applies. Dated SC-081v3 selection lives in test_validity_schedule.py.
+    policy["certificate"].pop("max_validity_schedule", None)
     path = tmp_path / f"policy_{max_days}.yaml"
     path.write_text(yaml.safe_dump(policy), encoding="utf-8")
     return path

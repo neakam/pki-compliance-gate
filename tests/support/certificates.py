@@ -54,6 +54,8 @@ class CertSpec:
     #: Shift the whole validity window. Negative puts it in the past (expired),
     #: positive puts it in the future (not yet valid).
     starts_in_days: int = 0
+    #: Absolute notBefore. When set, overrides ``starts_in_days``.
+    not_before: datetime | None = None
     basic_constraints_ca: bool | None = None
     include_ski: bool = False
     include_eku: tuple[str, ...] | None = None
@@ -102,8 +104,15 @@ def write_certificate(path: Path, spec: CertSpec | None = None) -> Path:
     """Write a PEM certificate matching ``spec`` and return its path."""
     spec = CertSpec() if spec is None else spec
     key = _private_key(spec.key)
-    now = datetime.now(UTC)
-    not_before = now + timedelta(days=spec.starts_in_days) - timedelta(minutes=5)
+    if spec.not_before is not None:
+        not_before = spec.not_before
+        if not_before.tzinfo is None:
+            not_before = not_before.replace(tzinfo=UTC)
+        else:
+            not_before = not_before.astimezone(UTC)
+    else:
+        now = datetime.now(UTC)
+        not_before = now + timedelta(days=spec.starts_in_days) - timedelta(minutes=5)
     not_after = not_before + timedelta(
         days=spec.validity_days, hours=spec.validity_hours
     )

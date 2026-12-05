@@ -34,7 +34,11 @@ class X509ParserAgent(BaseAgent):
         evaluated_at = self._evaluated_at(context)
 
         if kind == "csr":
-            return self._parse_csr(raw, evaluated_at)
+            return self._parse_csr(
+                raw,
+                evaluated_at,
+                as_of_explicit=bool(context.get("as_of_explicit")),
+            )
 
         try:
             cert = x509.load_pem_x509_certificate(raw)
@@ -66,6 +70,7 @@ class X509ParserAgent(BaseAgent):
             "not_before": not_before.isoformat(),
             "not_after": not_after.isoformat(),
             "evaluated_at": evaluated_at.isoformat(),
+            "as_of_explicit": bool(context.get("as_of_explicit")),
             # CA/Browser Forum BR 1.6.1 defines the Validity Period as the
             # period from notBefore through notAfter. The whole-day field is
             # retained for compatibility; validity_seconds is used for exact
@@ -121,7 +126,13 @@ class X509ParserAgent(BaseAgent):
             return "csr"
         return "certificate"
 
-    def _parse_csr(self, raw: bytes, evaluated_at: datetime) -> AgentResult:
+    def _parse_csr(
+        self,
+        raw: bytes,
+        evaluated_at: datetime,
+        *,
+        as_of_explicit: bool = False,
+    ) -> AgentResult:
         try:
             csr = x509.load_pem_x509_csr(raw)
         except ValueError:
@@ -148,6 +159,7 @@ class X509ParserAgent(BaseAgent):
             "not_before": None,
             "not_after": None,
             "evaluated_at": evaluated_at.isoformat(),
+            "as_of_explicit": as_of_explicit,
             "validity_days": None,
             "validity_seconds": None,
             "is_expired": None,

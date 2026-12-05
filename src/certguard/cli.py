@@ -191,6 +191,9 @@ def parse_args() -> argparse.Namespace:
         help=(
             "UTC instant for evaluation (YYYY-MM-DD or ISO-8601). Pins expiry "
             "checks in evaluate mode and the dated schedule in watch/readiness. "
+            "When set, also overrides the date used to select "
+            "certificate.max_validity_schedule for CAB-BR-6.3.2 (otherwise "
+            "the certificate notBefore / issuance date is used). "
             "Same PEM + policy + --as-of yields the same verdict_digest."
         ),
     )

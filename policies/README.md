@@ -22,7 +22,8 @@ The compliance engine behavior is controlled by `cabf_policy.yaml`.
 
 ## Key fields
 
-- `certificate.max_validity_days` (`int`)
+- `certificate.max_validity_days` (`int`) — legacy plain ceiling; still required and used when no schedule is present
+- `certificate.max_validity_schedule` (`list`, optional) — SC-081v3 dated phases (`effective`, `max_validity_days`); CAB-BR-6.3.2 selects the phase from certificate `notBefore`, or from CLI `--as-of` when that override is set
 - `certificate.require_san` (`bool`)
 - `key.minimum_rsa_bits` (`int`)
 - `signature.prohibited_algorithms` (`list[str]`)

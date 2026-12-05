@@ -7,6 +7,7 @@ from certguard.agents.base import BaseAgent
 from certguard.controls import CONTROL_POLICY_PATHS, registry_from_metadata
 from certguard.models import AgentResult, CheckResult, Status
 from certguard.trust_scope import PUBLIC_TLS_NA_REASON
+from certguard.validity_schedule import resolve_applied_validity_limit
 
 #: CA/B Forum Baseline Requirements and Certificate Transparency controls that
 #: apply to publicly-trusted TLS. Private trust scope reports every name in
@@ -361,19 +362,27 @@ class PolicyValidatorAgent(BaseAgent):
         cert_cfg = policy["certificate"]
         checks: list[CheckResult] = []
 
-        max_validity = cert_cfg["max_validity_days"]
+        applied = resolve_applied_validity_limit(
+            cert_cfg,
+            not_before=parser_data.get("not_before"),
+            evaluated_at=parser_data.get("evaluated_at"),
+            as_of_override=bool(parser_data.get("as_of_explicit")),
+        )
+        max_validity = applied.max_validity_days
         exact_validity_days = self._exact_validity_days(parser_data)
+        if exact_validity_days is not None:
+            details = (
+                f"Certificate validity is {exact_validity_days:g} days "
+                f"{applied.explanation_suffix()}"
+            )
+        else:
+            details = "Certificate validity value is missing."
         checks.append(
             self._check(
                 "validity_days",
                 exact_validity_days is not None
                 and exact_validity_days <= max_validity,
-                (
-                    f"Certificate validity is {exact_validity_days:g} days "
-                    f"(max {max_validity})"
-                    if exact_validity_days is not None
-                    else "Certificate validity value is missing."
-                ),
+                details,
                 policy_value=max_validity,
                 actual_value=exact_validity_days,
             )
