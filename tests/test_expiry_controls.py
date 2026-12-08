@@ -1,7 +1,7 @@
-"""Expiry enforcement.
+"""Expiry checking.
 
 Regression tests for the defect where a certificate that expired in April 2024
-evaluated as fully compliant with no findings and exit code 0, because
+evaluated as passing the policy with no findings and exit code 0, because
 nothing compared notAfter to the evaluation time -- only the length of the
 validity window was checked.
 """

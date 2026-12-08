@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       protected_run:
-        description: "Enforce protected branch context controls"
+        description: "Require protected branch context controls"
         required: false
         type: boolean
         default: false
@@ -82,7 +82,7 @@ jobs:
             -subj "/CN=example.com" \
             -addext "subjectAltName=DNS:example.com,DNS:www.example.com"
 
-      - name: Run compliance engine (standard)
+      - name: Run policy gate (standard)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.protected_run != true }}
         run: |
           neakam \
@@ -91,7 +91,7 @@ jobs:
             --report reports/compliance_report.json \
             --evidence-dir audit_evidence
 
-      - name: Run compliance engine (protected mode)
+      - name: Run policy gate (protected mode)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.protected_run == true }}
         run: |
           neakam \
@@ -101,7 +101,7 @@ jobs:
             --evidence-dir audit_evidence \
             --protected-run
 
-      - name: Run compliance engine with zlint + OPA enabled
+      - name: Run policy gate with zlint + OPA enabled
         continue-on-error: true
         run: |
           neakam \
