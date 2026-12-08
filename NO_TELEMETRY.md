@@ -48,7 +48,7 @@ only from the host in `--source-url`, with a 30 second timeout, and it refuses
 redirects to a different host. The scheduled workflow passes `--fetch`
 explicitly. Use `--source-file` for an offline run.
 
-## How this is enforced
+## How this is verified
 
 `tests/test_no_network.py` blocks socket creation and connections while the
 main CLI paths run on fixture certificates. Any outbound attempt fails that

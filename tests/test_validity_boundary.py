@@ -2,7 +2,7 @@
 
 CA/Browser Forum BR 1.6.1 defines the Validity Period as the period from
 notBefore through notAfter. CertGuard retains the whole-day value for report
-compatibility but enforces the exact duration, so a certificate issued for
+compatibility but checks the exact duration, so a certificate issued for
 exactly N days passes a limit of N while N days plus any additional time fails.
 
 The interpretation is asserted here at max-1, max, max plus one hour, and

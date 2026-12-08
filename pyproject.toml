@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pki-compliance-gate"
 version = "0.2.9"
-description = "Automated PKI Compliance Engine for X.509 certificates and Policy-as-Code governance"
+description = "Offline policy-as-code checks for X.509 certificates that support evidence for CA/Browser Forum Baseline Requirements"
 readme = "README.md"
 authors = [{ name = "Thulisa Nikani", email = "hello@neakam.com" }]
 license = "Apache-2.0"

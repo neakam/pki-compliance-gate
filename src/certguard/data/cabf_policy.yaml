@@ -45,13 +45,13 @@ certificate:
     - effective: "2029-03-15"
       max_validity_days: 47
   require_san: true
-  # Expiry enforcement is on by default from policy schema 2.0. Before this,
+  # Expiry checking is on by default from policy schema 2.0. Before this,
   # only the LENGTH of the validity window was checked, so a certificate that
-  # had already expired evaluated as fully compliant.
+  # had already expired evaluated as passing the policy.
   reject_expired: true
   reject_not_yet_valid: true
-  # Renewal pressure is operational, not a compliance defect: a certificate
-  # valid for another 10 days is still compliant. Set a positive number of days
+  # Renewal pressure is operational, not a policy defect: a certificate
+  # valid for another 10 days still passes. Set a positive number of days
   # to surface it as a low-severity finding (exit code 1).
   warn_if_expires_within_days: 0
   min_serial_bits: 64
@@ -99,7 +99,7 @@ domains:
 
 lint:
   # Default profile remains tool-portable for local/offline runs; CI lint profile
-  # (`policies/profiles/ci_lint_gate.yaml`) enforces zlint with fail-closed behavior.
+  # (`policies/profiles/ci_lint_gate.yaml`) runs zlint with fail-closed behavior.
   enable_zlint: false
   fail_on_error: true
   fail_severities:
@@ -111,7 +111,7 @@ lint:
   fail_on_asn1_error: true
 
 dcv:
-  # Staged rollout: baseline enforces cert structure first. Set true when your
+  # Staged rollout: baseline checks cert structure first. Set true when your
   # issuance pipeline consistently provides `--dcv-attestation` evidence.
   required: false
   allowed_methods:
@@ -151,7 +151,7 @@ issuance:
   min_fips_level: 2
 
 crypto_transition:
-  # Transition profile stays opt-in; enable when your program explicitly enforces
+  # Transition profile stays opt-in; enable when your program explicitly requires
   # post-baseline crypto agility controls in issuance.
   enabled: false
   # CABF staged validity direction is 200 -> 100 -> 47 days; use 47 as end-state target.

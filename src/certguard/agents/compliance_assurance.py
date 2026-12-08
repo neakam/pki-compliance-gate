@@ -102,10 +102,10 @@ class ComplianceAssuranceAgent(BaseAgent):
                 name="assure_final_compliance_flag",
                 status="pass" if report_compliant == expected_compliant else "fail",
                 details=(
-                    f"Final compliance flag matches independently recomputed outcome "
+                    f"Legacy compliant flag matches independently recomputed outcome "
                     f"({expected_compliant})."
                     if report_compliant == expected_compliant
-                    else f"Final compliance flag mismatch: report={report_compliant}, "
+                    else f"Legacy compliant flag mismatch: report={report_compliant}, "
                     f"recomputed={expected_compliant}."
                 ),
             )

@@ -7,6 +7,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Public wording now follows the owner rule that Neakam supports evidence for
+  standards: package description, README headings, CLI/help prose, CP/CPS
+  export labels, workflow step names, and related docs/comments no longer say
+  the product is a compliance engine, enforces standards, or claims full
+  RFC 5280 conformance. Identifiers, JSON keys, exit codes, and check names
+  are unchanged. No version bump.
 - Repository paths and the PyPI publish `github.repository` guard now use
   `neakam/pki-compliance-gate` after the GitHub org transfer. Secret Detection
   runs the pinned gitleaks CLI v8.30.1 (checksum-verified) instead of

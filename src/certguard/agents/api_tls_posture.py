@@ -461,7 +461,7 @@ class ApiTlsPostureAgent(BaseAgent):
 
     def _build_ssl_context(self) -> ssl.SSLContext:
         context = ssl.create_default_context()
-        # Explicitly enforce modern TLS to satisfy secure transport policy.
+        # Require modern TLS to satisfy secure transport policy.
         context.minimum_version = ssl.TLSVersion.TLSv1_2
         return context
 

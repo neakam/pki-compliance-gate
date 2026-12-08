@@ -16,13 +16,13 @@ terms:
 certificate:
   max_validity_days: 200
   require_san: true
-  # Expiry enforcement is on by default from policy schema 2.0. Before this,
+  # Expiry checking is on by default from policy schema 2.0. Before this,
   # only the LENGTH of the validity window was checked, so a certificate that
-  # had already expired evaluated as fully compliant.
+  # had already expired evaluated as passing the policy.
   reject_expired: true
   reject_not_yet_valid: true
-  # Renewal pressure is operational, not a compliance defect: a certificate
-  # valid for another 10 days is still compliant. Set a positive number of days
+  # Renewal pressure is operational, not a policy defect: a certificate
+  # valid for another 10 days still passes. Set a positive number of days
   # to surface it as a low-severity finding (exit code 1).
   warn_if_expires_within_days: 0
 

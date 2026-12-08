@@ -31,7 +31,7 @@ Pin an immutable release tag (there is no moving `v1` tag). `v0.2.9` is the
 current source version.
 
 > **Upgrading from 0.1.x is a breaking change.** Expiry and EC key policy are
-> now enforced by default, and the report no longer carries a `score` field.
+> now checked by default, and the report no longer carries a `score` field.
 > See [`CHANGELOG.md`](CHANGELOG.md).
 
 **GitHub Action**
@@ -80,7 +80,7 @@ neakam --csr tests/certificates/csrs/weak_key.csr
 
 ---
 
-## What the default profile enforces
+## What the default profile checks
 
 `policies/cabf_policy.yaml`:
 
@@ -130,7 +130,7 @@ counted as a pass.
 
 Stated plainly so the matrix above is not mistaken for full BR conformance.
 None of the following are implemented: revocation checking (CRL/OCSP), OCSP
-must-staple, full RFC 5280 path validation, CN-in-SAN consistency,
+must-staple, RFC 5280 path validation, CN-in-SAN consistency,
 wildcard placement rules, and reserved or internal **IP addresses** in SANs
 (only DNS suffixes are checked). SCT presence, EKU profiles, and serial-number
 entropy exist as policy controls; SCT and EKU stay **off** on the default

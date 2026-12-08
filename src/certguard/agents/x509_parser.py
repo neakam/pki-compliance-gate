@@ -74,7 +74,7 @@ class X509ParserAgent(BaseAgent):
             # CA/Browser Forum BR 1.6.1 defines the Validity Period as the
             # period from notBefore through notAfter. The whole-day field is
             # retained for compatibility; validity_seconds is used for exact
-            # enforcement so a partial extra day cannot be rounded away.
+            # checking so a partial extra day cannot be rounded away.
             "validity_days": validity.days,
             "validity_seconds": int(validity.total_seconds()),
             "is_expired": not_after < evaluated_at,
@@ -193,7 +193,7 @@ class X509ParserAgent(BaseAgent):
 
         Previously only RSA was inspected, so every non-RSA key bypassed key
         strength policy entirely -- a 192-bit EC certificate evaluated as
-        compliant. Normalising here lets policy reason about any key type.
+        passing. Normalising here lets policy reason about any key type.
         """
 
         if isinstance(key, rsa.RSAPublicKey):

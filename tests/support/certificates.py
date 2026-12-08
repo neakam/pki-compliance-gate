@@ -76,7 +76,7 @@ def _private_key(kind: KeyKind):
         return ec.generate_private_key(ec.SECP384R1())
     if kind == "ec192":
         # Below the BR 6.1.5 floor and not an approved curve. This is the case
-        # that previously evaluated as fully compliant.
+        # that previously evaluated as passing the policy.
         return ec.generate_private_key(ec.SECP192R1())
     if kind == "ed25519":
         return ed25519.Ed25519PrivateKey.generate()
