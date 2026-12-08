@@ -1,8 +1,8 @@
-"""Key algorithm, size and curve enforcement.
+"""Key algorithm, size and curve checks.
 
 Regression tests for the defect where any non-RSA key bypassed key-strength
 policy entirely: ``rsa_ok = (not is_rsa) or ...`` meant a 192-bit ECDSA
-certificate evaluated as fully compliant with exit code 0. CA/Browser Forum
+certificate evaluated as passing the policy with exit code 0. CA/Browser Forum
 BR 6.1.5 permits only P-256, P-384 and P-521 for subscriber ECDSA keys.
 """
 

@@ -224,7 +224,7 @@ def risk_level_for(
     must never suppress the *risk statement*: the underlying weakness is still
     present in the certificate. A waived critical finding therefore still yields
     HIGH. Lint failure contributes at least MEDIUM, since previously a
-    lint-only failure reported LOW while the certificate was non-compliant.
+    lint-only failure reported LOW while the certificate failed the policy.
     """
     severities = {item.get("severity", "unknown") for item in failed_controls}
     severities |= {item.get("severity", "unknown") for item in waived_controls}

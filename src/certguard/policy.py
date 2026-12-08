@@ -201,13 +201,13 @@ def _apply_defaults(policy: dict[str, Any]) -> None:
     policy["metadata"].setdefault("policy_schema_version", POLICY_SCHEMA_VERSION)
 
     policy.setdefault("certificate", {})
-    # Expiry enforcement defaults ON. An expired certificate previously
-    # evaluated as fully compliant because nothing compared notAfter to the
+    # Expiry checking defaults ON. An expired certificate previously
+    # evaluated as passing the policy because nothing compared notAfter to the
     # evaluation time -- only the length of the validity window was checked.
     policy["certificate"].setdefault("reject_expired", True)
     policy["certificate"].setdefault("reject_not_yet_valid", True)
-    # Renewal pressure is an operational signal, not a compliance defect, so it
-    # stays opt-in: a certificate valid for another 10 days is still compliant.
+    # Renewal pressure is an operational signal, not a policy defect, so it
+    # stays opt-in: a certificate valid for another 10 days still passes.
     # Set a positive number of days to surface it as a low-severity finding.
     policy["certificate"].setdefault("warn_if_expires_within_days", 0)
     # BR 7.1 requires ≥64 bits of serial entropy. Keep this on by default.

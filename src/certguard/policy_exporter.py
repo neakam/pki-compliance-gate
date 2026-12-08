@@ -1,7 +1,7 @@
 """Render a policy profile as CP/CPS Section 7 documentation.
 
 This module is the "single source of truth" claim made concrete: the prose a
-reviewer reads is generated from the same YAML the CI gate enforces.
+reviewer reads is generated from the same YAML the CI gate evaluates.
 
 It previously hand-wrote a table of five parameters (validity, SAN, RSA bits,
 prohibited algorithms, blocked suffixes) and ignored the ``rfc5280``, ``dcv``,
@@ -11,7 +11,7 @@ It also re-hardcoded defaults (``.get("minimum_rsa_bits", 2048)``) that
 duplicated the loader's defaults and could diverge from them.
 
 Both are fixed: the parameter tables are driven by a declared section map, and
-the enforced-control table is derived from ``CHECK_METADATA``, so a control
+the control table is derived from ``CHECK_METADATA``, so a control
 added to the validator appears in the documentation without a second edit.
 """
 
@@ -25,7 +25,7 @@ import yaml
 
 from certguard.agents.policy_validator import CHECK_METADATA
 
-#: (heading, [(label, policy path, formatter)]) for every enforced parameter.
+#: (heading, [(label, policy path, formatter)]) for every configured parameter.
 #: Adding a policy key means adding a row here, and `test_policy_exporter.py`
 #: asserts the export covers every control the validator can emit.
 SECTION_MAP: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
@@ -77,7 +77,7 @@ SECTION_MAP: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
         "RFC 5280 profile",
         (
             ("End-entity must not be a CA", "rfc5280.require_end_entity_not_ca", "bool"),
-            ("Key usage profile enforced", "rfc5280.require_key_usage", "bool"),
+            ("Key usage profile required", "rfc5280.require_key_usage", "bool"),
             ("Required key usages", "rfc5280.required_key_usages", "list"),
             ("Subject Key Identifier required", "rfc5280.require_subject_key_identifier", "bool"),
             ("Authority Key Identifier required", "rfc5280.require_authority_key_identifier", "bool"),
@@ -132,7 +132,7 @@ _FORMATTERS: dict[str, Callable[[Any], str]] = {
         "`disabled`" if not v else f"`{v} days`"
     ),
     "bits": lambda v: f"`{v} bits`" if v is not None else "`not set`",
-    "bool": lambda v: f"`{'REQUIRED' if v else 'not enforced'}`",
+    "bool": lambda v: f"`{'REQUIRED' if v else 'not required'}`",
     "plain": lambda v: f"`{v}`",
     "code": lambda v: f"`{v}`",
     "path_or_unset": lambda v: "`unset`" if not v else f"`{v}`",
@@ -168,13 +168,13 @@ def export_policy_to_markdown(
         "## 7.1 Certificate Profiles and Technical Controls",
         "",
         "This document is generated from the policy YAML that the CI gate evaluates.",
-        "Prose and enforcement cannot diverge: both read the same file.",
+        "Prose and checks cannot diverge: both read the same file.",
         "",
     ]
 
     if terms:
         lines += [
-            "### 7.1.1 Enforced Normative Terms",
+            "### 7.1.1 Normative Terms",
             "",
             "| Rule ID | Title | Summary |",
             "| :--- | :--- | :--- |",

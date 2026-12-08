@@ -62,7 +62,7 @@ def _mode_help() -> str:
         f"First-class modes: {', '.join(FIRST_CLASS_MODES)}. "
         f"Derived helpers: {', '.join(DERIVED_HELPER_MODES)}. "
         "Derived helpers only render an existing report or the policy YAML; "
-        "they do not issue a compliance verdict."
+        "they do not issue a policy verdict."
     )
 
 

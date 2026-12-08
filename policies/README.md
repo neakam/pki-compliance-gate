@@ -1,6 +1,6 @@
 # Policy Configuration
 
-The compliance engine behavior is controlled by `cabf_policy.yaml`.
+Policy evaluation behavior is controlled by `cabf_policy.yaml`.
 
 ## Core required sections
 

@@ -300,7 +300,7 @@ CHECK_METADATA: dict[str, dict[str, str]] = {
 
 CONTROLS = registry_from_metadata(CHECK_METADATA, CONTROL_POLICY_PATHS)
 #: Every control this agent can emit. Used by the CP/CPS exporter and by
-#: tests that assert documentation covers the full enforced control set.
+#: tests that assert documentation covers the full control set.
 ALL_CONTROL_NAMES: tuple[str, ...] = tuple(control.name for control in CONTROLS)
 
 
@@ -440,7 +440,7 @@ class PolicyValidatorAgent(BaseAgent):
             checks.append(
                 self._na(
                     "certificate_not_expired",
-                    "Expiry enforcement disabled by policy (certificate.reject_expired=false).",
+                    "Expiry check disabled by policy (certificate.reject_expired=false).",
                     policy_value=False,
                     actual_value=not_after,
                 )
@@ -471,7 +471,7 @@ class PolicyValidatorAgent(BaseAgent):
             checks.append(
                 self._na(
                     "certificate_not_yet_valid",
-                    "notBefore enforcement disabled by policy "
+                    "notBefore check disabled by policy "
                     "(certificate.reject_not_yet_valid=false).",
                     policy_value=False,
                     actual_value=parser_data.get("not_before"),
