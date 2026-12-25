@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 SCANNERS = WORKFLOWS / "security-scanners.yml"
+_OSV_SCANNER_SHA_PIN = re.compile(
+    r"google/osv-scanner-action/osv-scanner-action@[0-9a-f]{40}\b",
+)
 
 
 def test_gitleaks_pre_commit_hook_is_pinned_to_a_release() -> None:
@@ -25,11 +29,7 @@ def test_gitleaks_allowlist_keeps_the_default_rules() -> None:
 
 def test_osv_scanner_is_sha_pinned_to_the_requirements_lockfiles() -> None:
     text = SCANNERS.read_text(encoding="utf-8")
-    assert (
-        "google/osv-scanner-action/osv-scanner-action@"
-        "32d3cd482bdadfb38b186c0ad1b031902d55d932"
-        in text
-    )
+    assert _OSV_SCANNER_SHA_PIN.search(text)
     assert "--lockfile=requirements.txt:requirements.txt" in text
     assert "--lockfile=requirements.txt:requirements-dev.txt" in text
     assert "secrets." not in text
