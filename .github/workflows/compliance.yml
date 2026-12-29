@@ -83,7 +83,7 @@ jobs:
             -addext "subjectAltName=DNS:example.com,DNS:www.example.com" \
             -addext "extendedKeyUsage=serverAuth" \
             -addext "subjectKeyIdentifier=hash" \
-            -addext "authorityKeyIdentifier=keyid,issuer"
+            -addext "authorityKeyIdentifier=keyid:always"
 
       - name: Run policy gate (standard)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.protected_run != true }}
