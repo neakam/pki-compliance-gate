@@ -25,9 +25,7 @@ def test_controls_registry_covers_every_check() -> None:
     assert len(ALL_CONTROL_NAMES) == 29
 
 
-def test_assess_does_not_write_files(
-    make_cert: Callable[..., Path], tmp_path: Path
-) -> None:
+def test_assess_does_not_write_files(make_cert: Callable[..., Path], tmp_path: Path) -> None:
     cert = make_cert()
     engine = ComplianceGateEngine(policy_path=POLICY_PATH)
     report, artifacts = engine.assess(cert_path=cert)
@@ -48,9 +46,7 @@ def test_signature_oid_allowlist_rejects_unknown_oid(
     policy_path.write_text(yaml.safe_dump(policy), encoding="utf-8")
 
     engine = ComplianceGateEngine(policy_path=policy_path)
-    _, report = engine.evaluate(
-        make_cert(), tmp_path / "report.json", tmp_path / "evidence"
-    )
+    _, report = engine.evaluate(make_cert(), tmp_path / "report.json", tmp_path / "evidence")
     assert _status(report, "signature_algorithm_oid") == "fail"
 
 
@@ -66,47 +62,42 @@ def test_serial_entropy_rejects_short_serial(
     assert _status(report, "serial_entropy") == "fail"
 
 
-def test_sct_and_eku_are_not_applicable_on_the_default_profile(
+def test_sct_stays_off_while_eku_and_aki_are_on_by_default(
     make_cert: Callable[..., Path], tmp_path: Path
 ) -> None:
     engine = ComplianceGateEngine(policy_path=POLICY_PATH)
-    _, report = engine.evaluate(
-        make_cert(), tmp_path / "report.json", tmp_path / "evidence"
-    )
+    _, report = engine.evaluate(make_cert(), tmp_path / "report.json", tmp_path / "evidence")
     assert _status(report, "sct_presence") == "not_applicable"
-    assert _status(report, "extended_key_usage") == "not_applicable"
+    assert _status(report, "extended_key_usage") == "pass"
+    assert _status(report, "rfc5280_authority_key_identifier") == "pass"
     assert _status(report, "serial_entropy") == "pass"
     assert _status(report, "signature_algorithm_oid") == "pass"
 
 
-def test_opt_in_sct_and_eku_fail_minted_certificates(
+def test_opt_in_sct_fails_and_missing_eku_fails_on_default_profile(
     make_cert: Callable[..., Path], tmp_path: Path
 ) -> None:
     policy_path = tmp_path / "policy.yaml"
     policy = yaml.safe_load(POLICY_PATH.read_text(encoding="utf-8"))
     policy.setdefault("certificate", {})
     policy["certificate"]["require_sct"] = True
-    policy["certificate"]["require_eku"] = True
     policy_path.write_text(yaml.safe_dump(policy), encoding="utf-8")
 
     engine = ComplianceGateEngine(policy_path=policy_path)
     _, report = engine.evaluate(
-        make_cert(), tmp_path / "report.json", tmp_path / "evidence"
+        make_cert(include_eku=(), include_aki=False),
+        tmp_path / "report.json",
+        tmp_path / "evidence",
     )
     assert _status(report, "sct_presence") == "fail"
     assert _status(report, "extended_key_usage") == "fail"
+    assert _status(report, "rfc5280_authority_key_identifier") == "fail"
 
 
-def test_opt_in_eku_passes_when_server_auth_is_present(
+def test_default_eku_passes_when_server_auth_is_present(
     make_cert: Callable[..., Path], tmp_path: Path
 ) -> None:
-    policy_path = tmp_path / "policy.yaml"
-    policy = yaml.safe_load(POLICY_PATH.read_text(encoding="utf-8"))
-    policy.setdefault("certificate", {})
-    policy["certificate"]["require_eku"] = True
-    policy_path.write_text(yaml.safe_dump(policy), encoding="utf-8")
-
-    engine = ComplianceGateEngine(policy_path=policy_path)
+    engine = ComplianceGateEngine(policy_path=POLICY_PATH)
     _, report = engine.evaluate(
         make_cert(include_eku=("1.3.6.1.5.5.7.3.1",)),
         tmp_path / "report.json",
@@ -147,9 +138,7 @@ def test_unsigned_waivers_fail_closed_when_required(
     assert any(item["name"] == "rsa_key_size" for item in report.failed_controls)
 
 
-def test_signed_waivers_apply_when_required(
-    make_cert: Callable[..., Path], tmp_path: Path
-) -> None:
+def test_signed_waivers_apply_when_required(make_cert: Callable[..., Path], tmp_path: Path) -> None:
     private_key, public_key = generate_ed25519_keypair_b64()
     unsigned = {
         "waivers": [

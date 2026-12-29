@@ -7,8 +7,8 @@
         "driver": {
           "name": "Neakam",
           "fullName": "Neakam (PKI Compliance Gate)",
-          "version": "0.2.9",
-          "semanticVersion": "0.2.9",
+          "version": "0.2.10",
+          "semanticVersion": "0.2.10",
           "informationUri": "https://github.com/neakam/pki-compliance-gate",
           "rules": [
             {
@@ -1005,27 +1005,63 @@
             "recommendation": "Sign with an allowed algorithm OID such as sha256WithRSAEncryption or ecdsa-with-SHA256."
           },
           "ruleIndex": 27
+        },
+        {
+          "ruleId": "extended_key_usage",
+          "level": "error",
+          "message": {
+            "text": "Certificate is missing required EKU values: 1.3.6.1.5.5.7.3.1. Recommendation: Include the required extendedKeyUsage values for the certificate profile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/certificates/sha1_cert.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "certguardControl/v1": "305eeaed8fe89126ecc34e07d80af5b3"
+          },
+          "properties": {
+            "status": "fail",
+            "severity": "high",
+            "category": "IDENTITY",
+            "standardReference": "CA/B Forum BR 7.1.2 / RFC 5280 4.2.1.12",
+            "policyValue": [
+              "1.3.6.1.5.5.7.3.1"
+            ],
+            "actualValue": [],
+            "recommendation": "Include the required extendedKeyUsage values for the certificate profile."
+          },
+          "ruleIndex": 10
         }
       ],
       "properties": {
-        "engineVersion": "0.2.9",
+        "engineVersion": "0.2.10",
         "reportSchemaVersion": "2.0",
         "policyVersion": "2.0.0",
         "riskLevel": "HIGH",
         "findings": {
           "critical": 3,
-          "high": 0,
+          "high": 1,
           "medium": 0,
           "low": 0,
           "unknown": 0
         },
         "coverage": {
           "controls_defined": 29,
-          "controls_evaluated": 11,
-          "passed": 8,
-          "failed": 3,
+          "controls_evaluated": 13,
+          "passed": 9,
+          "failed": 4,
           "waived": 0,
-          "not_applicable": 18
+          "not_applicable": 16
         },
         "trustScope": {
           "requested": "public",

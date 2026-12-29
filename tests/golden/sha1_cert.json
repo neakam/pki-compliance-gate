@@ -1,28 +1,28 @@
 {
   "report_schema_version": "2.0",
-  "engine_version": "0.2.9",
+  "engine_version": "0.2.10",
   "certificate": "tests/certificates/sha1_cert.pem",
   "input_kind": "certificate",
   "generated_at": "2026-06-01T00:00:00+00:00",
   "evaluated_at": "2026-06-01T00:00:00+00:00",
-  "verdict_digest": "6c7b15c1e2a3f36bdf88a4e3653a472a5a90d8f34bad443084f6fbfda65cec59",
+  "verdict_digest": "33ca607684ecafec11ff9a2f4d4c1871c17c012c1edd8c11876340f3c2b87f76",
   "compliant": false,
   "policy_result": "FAIL",
   "risk_level": "HIGH",
   "findings": {
     "critical": 3,
-    "high": 0,
+    "high": 1,
     "medium": 0,
     "low": 0,
     "unknown": 0
   },
   "coverage": {
     "controls_defined": 29,
-    "controls_evaluated": 11,
-    "passed": 8,
-    "failed": 3,
+    "controls_evaluated": 13,
+    "passed": 9,
+    "failed": 4,
     "waived": 0,
-    "not_applicable": 18
+    "not_applicable": 16
   },
   "checks": [
     {
@@ -278,13 +278,13 @@
     },
     {
       "name": "rfc5280_authority_key_identifier",
-      "status": "not_applicable",
-      "details": "RFC 5280 AKI check disabled by policy.",
+      "status": "pass",
+      "details": "Authority Key Identifier extension present.",
       "rule_id": "RFC-5280-4.2.1.1",
       "category": "RFC5280",
       "severity": "medium",
       "standard_reference": "RFC 5280 4.2.1.1",
-      "policy_value": false,
+      "policy_value": true,
       "actual_value": true,
       "rationale": "AKI supports robust issuer key linkage during path validation.",
       "recommendation": "Include Authority Key Identifier extension for issuer linkage."
@@ -432,8 +432,8 @@
     },
     {
       "name": "extended_key_usage",
-      "status": "not_applicable",
-      "details": "EKU profile check disabled by policy (certificate.require_eku=false).",
+      "status": "fail",
+      "details": "Certificate is missing required EKU values: 1.3.6.1.5.5.7.3.1.",
       "rule_id": "CAB-BR-7.1.2",
       "category": "IDENTITY",
       "severity": "high",
@@ -520,6 +520,13 @@
       "severity": "critical",
       "standard_reference": "CA/B Forum BR 7.1.3.2",
       "recommendation": "Sign with an allowed algorithm OID such as sha256WithRSAEncryption or ecdsa-with-SHA256."
+    },
+    {
+      "name": "extended_key_usage",
+      "rule_id": "CAB-BR-7.1.2",
+      "severity": "high",
+      "standard_reference": "CA/B Forum BR 7.1.2 / RFC 5280 4.2.1.12",
+      "recommendation": "Include the required extendedKeyUsage values for the certificate profile."
     }
   ],
   "waived_controls": [],

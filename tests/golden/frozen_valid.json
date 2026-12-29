@@ -1,11 +1,11 @@
 {
   "report_schema_version": "2.0",
-  "engine_version": "0.2.9",
+  "engine_version": "0.2.10",
   "certificate": "tests/golden/frozen_valid.pem",
   "input_kind": "certificate",
   "generated_at": "2026-06-01T00:00:00+00:00",
   "evaluated_at": "2026-06-01T00:00:00+00:00",
-  "verdict_digest": "b956c32e2698284f8518b2d3c23a4d521f32eb8e13f584771933786b477294bc",
+  "verdict_digest": "cadad616872c0feccc7b2802e5349aff07106aa65eb892102777ea801101489c",
   "compliant": true,
   "policy_result": "PASS",
   "risk_level": "LOW",
@@ -18,11 +18,11 @@
   },
   "coverage": {
     "controls_defined": 29,
-    "controls_evaluated": 11,
-    "passed": 11,
+    "controls_evaluated": 13,
+    "passed": 13,
     "failed": 0,
     "waived": 0,
-    "not_applicable": 18
+    "not_applicable": 16
   },
   "checks": [
     {
@@ -279,14 +279,14 @@
     },
     {
       "name": "rfc5280_authority_key_identifier",
-      "status": "not_applicable",
-      "details": "RFC 5280 AKI check disabled by policy.",
+      "status": "pass",
+      "details": "Authority Key Identifier extension present.",
       "rule_id": "RFC-5280-4.2.1.1",
       "category": "RFC5280",
       "severity": "medium",
       "standard_reference": "RFC 5280 4.2.1.1",
-      "policy_value": false,
-      "actual_value": false,
+      "policy_value": true,
+      "actual_value": true,
       "rationale": "AKI supports robust issuer key linkage during path validation.",
       "recommendation": "Include Authority Key Identifier extension for issuer linkage."
     },
@@ -406,13 +406,13 @@
     {
       "name": "serial_entropy",
       "status": "pass",
-      "details": "Serial number has 81 bits (min 64).",
+      "details": "Serial number has 157 bits (min 64).",
       "rule_id": "CAB-BR-7.1",
       "category": "IDENTITY",
       "severity": "high",
       "standard_reference": "CA/B Forum BR 7.1",
       "policy_value": 64,
-      "actual_value": 81,
+      "actual_value": 157,
       "rationale": "Predictable serial numbers enable collision and tracking attacks; at least 64 bits of entropy is required.",
       "recommendation": "Issue certificates with a cryptographically random serial of at least 64 bits."
     },
@@ -431,8 +431,8 @@
     },
     {
       "name": "extended_key_usage",
-      "status": "not_applicable",
-      "details": "EKU profile check disabled by policy (certificate.require_eku=false).",
+      "status": "pass",
+      "details": "Certificate includes every required EKU.",
       "rule_id": "CAB-BR-7.1.2",
       "category": "IDENTITY",
       "severity": "high",
@@ -440,7 +440,9 @@
       "policy_value": [
         "1.3.6.1.5.5.7.3.1"
       ],
-      "actual_value": [],
+      "actual_value": [
+        "1.3.6.1.5.5.7.3.1"
+      ],
       "rationale": "EKU binds a certificate to an intended purpose such as TLS server authentication.",
       "recommendation": "Include the required extendedKeyUsage values for the certificate profile."
     }
@@ -471,15 +473,17 @@
     "ec_curve": null,
     "is_rsa": true,
     "rsa_key_size": 2048,
-    "serial_number": "1000000000000000a11ce",
-    "serial_number_bits": 81,
+    "serial_number": "1a4d6df3ca66bf10c1b10765d06a7f4a2f540e8d",
+    "serial_number_bits": 157,
     "basic_constraints_ca": null,
     "key_usage": [],
-    "extended_key_usage": [],
+    "extended_key_usage": [
+      "1.3.6.1.5.5.7.3.1"
+    ],
     "has_subject_key_identifier": false,
-    "has_authority_key_identifier": false,
+    "has_authority_key_identifier": true,
     "subject_key_identifier": null,
-    "authority_key_identifier": null,
+    "authority_key_identifier": "71a4d4ac23d438fc02acd495267c56000f8995fa",
     "critical_extension_oids": [],
     "sct_count": 0
   },

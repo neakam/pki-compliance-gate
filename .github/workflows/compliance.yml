@@ -80,7 +80,10 @@ jobs:
             -keyout /tmp/certguard.key \
             -out /tmp/certguard.pem \
             -subj "/CN=example.com" \
-            -addext "subjectAltName=DNS:example.com,DNS:www.example.com"
+            -addext "subjectAltName=DNS:example.com,DNS:www.example.com" \
+            -addext "extendedKeyUsage=serverAuth" \
+            -addext "subjectKeyIdentifier=hash" \
+            -addext "authorityKeyIdentifier=keyid:always"
 
       - name: Run policy gate (standard)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.protected_run != true }}

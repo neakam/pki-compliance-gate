@@ -57,7 +57,10 @@ certificate:
   min_serial_bits: 64
   require_sct: false
   min_sct_count: 2
-  require_eku: false
+  # On by default from 0.2.10: CA/B Forum BR 7.1.2.7.6 lists EKU (serverAuth)
+  # as MUST for subscriber certificates. Supports evidence for that control;
+  # not a full BR or RFC 5280 claim.
+  require_eku: true
   required_ekus:
     - "1.3.6.1.5.5.7.3.1"
 
@@ -121,15 +124,17 @@ dcv:
   max_age_days: 30
 
 rfc5280:
-  # Optional strict-profile checks are disabled in baseline for gradual adoption.
-  # Enable in hardened profiles when issuer-chain evidence is available in CI.
+  # Optional strict-profile checks stay off except Authority Key Identifier,
+  # which is on by default from 0.2.10 (CA/B Forum BR 7.1.2.7.6 MUST for
+  # subscriber certificates). Supports evidence for that control; not a full
+  # BR or RFC 5280 claim. Other RFC 5280 overlays remain opt-in.
   require_end_entity_not_ca: false
   require_key_usage: false
   required_key_usages:
     - "digital_signature"
     - "key_encipherment"
   require_subject_key_identifier: false
-  require_authority_key_identifier: false
+  require_authority_key_identifier: true
   allowed_critical_extensions:
     - "2.5.29.15"   # Key Usage
     - "2.5.29.19"   # Basic Constraints

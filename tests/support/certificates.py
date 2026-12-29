@@ -32,13 +32,9 @@ SHA1_IS_UNMINTABLE = True
 
 #: Fixtures that are expired on purpose and must not trigger the freshness
 #: guard. Anything else in tests/certificates is expected to stay valid.
-INTENTIONALLY_EXPIRED_FIXTURES: frozenset[str] = frozenset(
-    {"sha1_cert.pem", "expired_cert.pem"}
-)
+INTENTIONALLY_EXPIRED_FIXTURES: frozenset[str] = frozenset({"sha1_cert.pem", "expired_cert.pem"})
 
-KeyKind = Literal[
-    "rsa2048", "rsa3072", "rsa1024", "ec256", "ec384", "ec192", "ed25519"
-]
+KeyKind = Literal["rsa2048", "rsa3072", "rsa1024", "ec256", "ec384", "ec192", "ed25519"]
 
 
 @dataclass(frozen=True)
@@ -58,7 +54,12 @@ class CertSpec:
     not_before: datetime | None = None
     basic_constraints_ca: bool | None = None
     include_ski: bool = False
-    include_eku: tuple[str, ...] | None = None
+    #: Authority Key Identifier. On by default so minted certs pass the
+    #: 0.2.10 default profile (BR 7.1.2.7.6). Pass False to omit.
+    include_aki: bool = True
+    #: Extended Key Usage OIDs. Defaults to id-kp-serverAuth so minted certs
+    #: pass the 0.2.10 default profile. Pass () to omit the extension.
+    include_eku: tuple[str, ...] | None = ("1.3.6.1.5.5.7.3.1",)
     serial_number: int | None = None
 
 
@@ -113,9 +114,7 @@ def write_certificate(path: Path, spec: CertSpec | None = None) -> Path:
     else:
         now = datetime.now(UTC)
         not_before = now + timedelta(days=spec.starts_in_days) - timedelta(minutes=5)
-    not_after = not_before + timedelta(
-        days=spec.validity_days, hours=spec.validity_hours
-    )
+    not_after = not_before + timedelta(days=spec.validity_days, hours=spec.validity_hours)
 
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, spec.common_name)])
     builder = (
@@ -124,9 +123,7 @@ def write_certificate(path: Path, spec: CertSpec | None = None) -> Path:
         .issuer_name(name)
         .public_key(key.public_key())
         .serial_number(
-            spec.serial_number
-            if spec.serial_number is not None
-            else x509.random_serial_number()
+            spec.serial_number if spec.serial_number is not None else x509.random_serial_number()
         )
         .not_valid_before(not_before)
         .not_valid_after(not_after)
@@ -146,20 +143,21 @@ def write_certificate(path: Path, spec: CertSpec | None = None) -> Path:
             x509.SubjectKeyIdentifier.from_public_key(key.public_key()),
             critical=False,
         )
-    if spec.include_eku is not None:
+    if spec.include_aki:
         builder = builder.add_extension(
-            x509.ExtendedKeyUsage(
-                [x509.ObjectIdentifier(oid) for oid in spec.include_eku]
-            ),
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(key.public_key()),
+            critical=False,
+        )
+    if spec.include_eku:
+        builder = builder.add_extension(
+            x509.ExtendedKeyUsage([x509.ObjectIdentifier(oid) for oid in spec.include_eku]),
             critical=False,
         )
 
     if isinstance(key, ed25519.Ed25519PrivateKey):
         certificate = builder.sign(private_key=key, algorithm=None)
     else:
-        certificate = builder.sign(
-            private_key=key, algorithm=_hash(spec.hash_algorithm)
-        )
+        certificate = builder.sign(private_key=key, algorithm=_hash(spec.hash_algorithm))
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(certificate.public_bytes(Encoding.PEM))
@@ -196,9 +194,7 @@ def fixture_expiry_report(
     report: list[dict[str, object]] = []
     now = datetime.now(UTC)
     candidates = (
-        [fixture_dir / n for n in names]
-        if names is not None
-        else sorted(fixture_dir.glob("*.pem"))
+        [fixture_dir / n for n in names] if names is not None else sorted(fixture_dir.glob("*.pem"))
     )
     for path in candidates:
         certificate = x509.load_pem_x509_certificate(path.read_bytes())
@@ -209,8 +205,7 @@ def fixture_expiry_report(
                 "not_after": certificate.not_valid_after_utc,
                 "days_until_expiry": (certificate.not_valid_after_utc - now).days,
                 "expired": certificate.not_valid_after_utc < now,
-                "intentionally_expired": path.name
-                in INTENTIONALLY_EXPIRED_FIXTURES,
+                "intentionally_expired": path.name in INTENTIONALLY_EXPIRED_FIXTURES,
             }
         )
     return report

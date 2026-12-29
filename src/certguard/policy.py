@@ -47,9 +47,7 @@ def load_policy(policy_path: Path) -> dict[str, Any]:
     _validate_policy(policy)
     # Recorded so evidence can prove which policy bytes produced a verdict,
     # not merely which version string the file claimed.
-    policy.setdefault("_meta", {})["sha256"] = hashlib.sha256(
-        raw.encode("utf-8")
-    ).hexdigest()
+    policy.setdefault("_meta", {})["sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
     policy["_meta"]["source_path"] = str(policy_path)
     _POLICY_CACHE[cache_key] = copy.deepcopy(policy)
     return policy
@@ -131,9 +129,7 @@ _REQUIRED_SECTIONS: tuple[str, ...] = (
     "lint",
 )
 
-_KNOWN_KEY_ALGORITHMS: frozenset[str] = frozenset(
-    {"rsa", "ec", "ed25519", "ed448", "dsa"}
-)
+_KNOWN_KEY_ALGORITHMS: frozenset[str] = frozenset({"rsa", "ec", "ed25519", "ed448", "dsa"})
 
 
 def _validate_policy(policy: dict[str, Any]) -> None:
@@ -178,9 +174,7 @@ def _validate_policy(policy: dict[str, Any]) -> None:
         ("crypto_transition", "target_min_rsa_bits"),
     ):
         if policy[section][key] <= 0:
-            raise PolicyValidationError(
-                f"Policy key '{section}.{key}' must be greater than zero."
-            )
+            raise PolicyValidationError(f"Policy key '{section}.{key}' must be greater than zero.")
 
     if policy["certificate"]["warn_if_expires_within_days"] < 0:
         raise PolicyValidationError(
@@ -212,10 +206,12 @@ def _apply_defaults(policy: dict[str, Any]) -> None:
     policy["certificate"].setdefault("warn_if_expires_within_days", 0)
     # BR 7.1 requires ≥64 bits of serial entropy. Keep this on by default.
     policy["certificate"].setdefault("min_serial_bits", 64)
-    # Locally minted certificates do not embed SCTs or EKU; both stay opt-in.
+    # SCT stays opt-in (CT evidence is rarely present on locally minted PEMs).
+    # EKU (serverAuth) is on by default from 0.2.10: BR 7.1.2.7.6 lists it as
+    # MUST for subscriber certificates. Supports evidence for that control.
     policy["certificate"].setdefault("require_sct", False)
     policy["certificate"].setdefault("min_sct_count", 2)
-    policy["certificate"].setdefault("require_eku", False)
+    policy["certificate"].setdefault("require_eku", True)
     policy["certificate"].setdefault("required_ekus", ["1.3.6.1.5.5.7.3.1"])
 
     policy.setdefault("key", {})
@@ -253,7 +249,10 @@ def _apply_defaults(policy: dict[str, Any]) -> None:
     policy["rfc5280"].setdefault("require_key_usage", False)
     policy["rfc5280"].setdefault("required_key_usages", [])
     policy["rfc5280"].setdefault("require_subject_key_identifier", False)
-    policy["rfc5280"].setdefault("require_authority_key_identifier", False)
+    # AKI is on by default from 0.2.10: BR 7.1.2.7.6 lists it as MUST for
+    # subscriber certificates. Supports evidence for that control; SKI and
+    # path-match overlays remain opt-in.
+    policy["rfc5280"].setdefault("require_authority_key_identifier", True)
     policy["rfc5280"].setdefault("allowed_critical_extensions", [])
     policy["rfc5280"].setdefault("require_path_issuer_subject_match", False)
     policy["rfc5280"].setdefault("require_path_aki_ski_match", False)
@@ -303,15 +302,13 @@ def _validate_max_validity_schedule(certificate: dict[str, Any]) -> None:
         )
     if not raw:
         raise PolicyValidationError(
-            "Policy key 'certificate.max_validity_schedule' must not be empty "
-            "when present."
+            "Policy key 'certificate.max_validity_schedule' must not be empty when present."
         )
     seen_effective: set[date] = set()
     for index, entry in enumerate(raw):
         if not isinstance(entry, dict):
             raise PolicyValidationError(
-                f"Policy key 'certificate.max_validity_schedule[{index}]' "
-                "must be an object."
+                f"Policy key 'certificate.max_validity_schedule[{index}]' must be an object."
             )
         effective = entry.get("effective")
         if isinstance(effective, datetime):
@@ -352,8 +349,7 @@ def _validate_max_validity_schedule(certificate: dict[str, Any]) -> None:
     # the helper rejects every row (should not happen after the checks above).
     if not parse_max_validity_schedule(raw):
         raise PolicyValidationError(
-            "Policy key 'certificate.max_validity_schedule' produced no usable "
-            "phases."
+            "Policy key 'certificate.max_validity_schedule' produced no usable phases."
         )
 
 
@@ -370,9 +366,7 @@ def _require_key_type(
             f"Policy key '{section_name}.{key}' must be of type int, not bool."
         )
     if expected_type is bool and not isinstance(value, bool):
-        raise PolicyValidationError(
-            f"Policy key '{section_name}.{key}' must be of type bool."
-        )
+        raise PolicyValidationError(f"Policy key '{section_name}.{key}' must be of type bool.")
     if not isinstance(value, expected_type):
         raise PolicyValidationError(
             f"Policy key '{section_name}.{key}' must be of type {expected_type.__name__}."
@@ -382,6 +376,4 @@ def _require_key_type(
 def _require_list_of_strings(values: list[Any], field_name: str) -> None:
     for value in values:
         if not isinstance(value, str):
-            raise PolicyValidationError(
-                f"Policy key '{field_name}' must contain only strings."
-            )
+            raise PolicyValidationError(f"Policy key '{field_name}' must contain only strings.")

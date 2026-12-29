@@ -7,8 +7,8 @@
         "driver": {
           "name": "Neakam",
           "fullName": "Neakam (PKI Compliance Gate)",
-          "version": "0.2.9",
-          "semanticVersion": "0.2.9",
+          "version": "0.2.10",
+          "semanticVersion": "0.2.10",
           "informationUri": "https://github.com/neakam/pki-compliance-gate",
           "rules": [
             {
@@ -895,7 +895,7 @@
       ],
       "results": [],
       "properties": {
-        "engineVersion": "0.2.9",
+        "engineVersion": "0.2.10",
         "reportSchemaVersion": "2.0",
         "policyVersion": "2.0.0",
         "riskLevel": "LOW",
@@ -908,11 +908,11 @@
         },
         "coverage": {
           "controls_defined": 29,
-          "controls_evaluated": 11,
-          "passed": 11,
+          "controls_evaluated": 13,
+          "passed": 13,
           "failed": 0,
           "waived": 0,
-          "not_applicable": 18
+          "not_applicable": 16
         },
         "trustScope": {
           "requested": "public",

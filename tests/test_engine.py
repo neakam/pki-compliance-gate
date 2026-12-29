@@ -41,6 +41,14 @@ def _write_self_signed_cert(
             x509.SubjectAlternativeName([x509.DNSName(domain) for domain in san_dns]),
             critical=False,
         )
+        .add_extension(
+            x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.SERVER_AUTH]),
+            critical=False,
+        )
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(key.public_key()),
+            critical=False,
+        )
     )
 
     cert = cert_builder.sign(private_key=key, algorithm=hash_algo)
@@ -124,7 +132,9 @@ def test_internal_domain_fails_policy(tmp_path: Path) -> None:
 
     assert compliant is False
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    internal_check = next(item for item in report["checks"] if item["name"] == "internal_domain_check")
+    internal_check = next(
+        item for item in report["checks"] if item["name"] == "internal_domain_check"
+    )
     assert internal_check["status"] == "fail"
 
 
@@ -138,7 +148,9 @@ def test_signature_algorithm_allows_sha256_fixture(tmp_path: Path) -> None:
     compliant, _ = engine.evaluate(cert_path, report_path, evidence_dir)
 
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    signature_check = next(item for item in report["checks"] if item["name"] == "signature_algorithm")
+    signature_check = next(
+        item for item in report["checks"] if item["name"] == "signature_algorithm"
+    )
     assert signature_check["status"] == "pass"
     assert compliant is True
 
@@ -153,7 +165,9 @@ def test_signature_algorithm_blocks_sha1_fixture(tmp_path: Path) -> None:
     compliant, _ = engine.evaluate(cert_path, report_path, evidence_dir)
 
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    signature_check = next(item for item in report["checks"] if item["name"] == "signature_algorithm")
+    signature_check = next(
+        item for item in report["checks"] if item["name"] == "signature_algorithm"
+    )
     assert signature_check["status"] == "fail"
     assert "sha1" in signature_check["details"]
     assert compliant is False

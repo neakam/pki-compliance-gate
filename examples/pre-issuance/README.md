@@ -7,8 +7,9 @@ YAML policy as issued certificates, but only for facts that exist on a CSR:
 - key algorithm, RSA/EC size, approved curves
 - CSR proof-of-possession signature hash and OID
 
-Validity window, serial entropy, SCT, EKU, and RFC 5280 path profile are
-recorded as `not_applicable`. Guessing them would be a false pass.
+Validity window, serial entropy, SCT, EKU, AKI, and other RFC 5280 path
+profile checks are recorded as `not_applicable`. Guessing them would be a
+false pass.
 
 This is a **thin** hook: drop it in front of the signer. It is not a
 cert-manager admission webhook.

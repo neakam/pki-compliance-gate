@@ -5,25 +5,35 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.10] - Unreleased
+
 ### Changed
 
+- Default policy turns on Authority Key Identifier (`rfc5280.require_authority_key_identifier`)
+  and Extended Key Usage / serverAuth (`certificate.require_eku`). This supports
+  evidence for [CA/B Forum Baseline Requirements section 7.1.2.7.6](https://cabforum.org/working-groups/server/baseline-requirements/documents/),
+  which lists AKI and EKU as MUST for subscriber certificates. It is not a full
+  BR or RFC 5280 claim. A certificate that previously passed the default profile
+  without AKI or serverAuth EKU will now fail those controls. Renewal window,
+  end-entity-is-not-CA, key usage, SKI, SCT, and the three crypto-transition
+  checks stay off by default.
 - Public wording now follows the owner rule that Neakam supports evidence for
   standards: package description, README headings, CLI/help prose, CP/CPS
   export labels, workflow step names, and related docs/comments no longer say
   the product is a compliance engine, enforces standards, or claims full
   RFC 5280 conformance. Identifiers, JSON keys, exit codes, and check names
-  are unchanged. No version bump.
+  are unchanged.
 - Repository paths and the PyPI publish `github.repository` guard now use
   `neakam/pki-compliance-gate` after the GitHub org transfer. Secret Detection
   runs the pinned gitleaks CLI v8.30.1 (checksum-verified) instead of
-  `gitleaks-action`, which requires a paid org license. No version bump.
+  `gitleaks-action`, which requires a paid org license.
 
 ### Added
 
 - Pull requests run OSV-Scanner on the hash-pinned requirements, Semgrep CLI
   1.188.0 (`--metrics=off`, ERROR severity, local rules), and zizmor 1.33.1
   on `.github/workflows`. A gitleaks pre-commit hook is pinned to v8.30.1.
-  No product dependency or version change.
+  No product dependency change.
 
 ## [0.2.9] - 2026-12-05
 
