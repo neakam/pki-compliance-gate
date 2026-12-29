@@ -4,7 +4,7 @@
 [![Security Scans](https://github.com/neakam/pki-compliance-gate/actions/workflows/security-scans.yml/badge.svg)](https://github.com/neakam/pki-compliance-gate/actions/workflows/security-scans.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue)
-![Release](https://img.shields.io/badge/release-v0.2.9-blue)
+![Release](https://img.shields.io/badge/release-v0.2.10-blue)
 
 **Neakam** (PKI Compliance Gate) evaluates an X.509 certificate (or CSR)
 against a YAML policy and returns a CI exit code plus evidence. It is not a
@@ -27,7 +27,7 @@ generated CP/CPS Section 7 documentation.
 
 ## Evaluate a certificate
 
-Pin an immutable release tag (there is no moving `v1` tag). `v0.2.9` is the
+Pin an immutable release tag (there is no moving `v1` tag). `v0.2.10` is the
 current source version.
 
 > **Upgrading from 0.1.x is a breaking change.** Expiry and EC key policy are
@@ -40,7 +40,7 @@ current source version.
 steps:
   - uses: actions/checkout@v4
   - name: Run PKI Compliance Gate
-    uses: neakam/pki-compliance-gate@v0.2.9
+    uses: neakam/pki-compliance-gate@v0.2.10
     with:
       cert: path/to/server.crt
       as-of: '2026-09-18'
@@ -49,7 +49,7 @@ steps:
 **PyPI**
 
 ```bash
-python3 -m pip install "pki-compliance-gate==0.2.9"
+python3 -m pip install "pki-compliance-gate==0.2.10"
 neakam --cert path/to/server.crt --as-of 2026-09-18
 ```
 
@@ -68,8 +68,9 @@ Expected outcomes for every committed PEM live in
 ### Pre-issuance (CSR)
 
 `--csr` checks only what exists before the CA signs (key, SAN, internal names,
-PoP signature). Validity, serial, SCT, and path profile are `not_applicable`,
-not guessed. Copy-paste examples: [`examples/pre-issuance/`](examples/pre-issuance/).
+PoP signature). Validity, serial, SCT, EKU, AKI, and path profile are
+`not_applicable`, not guessed. Copy-paste examples:
+[`examples/pre-issuance/`](examples/pre-issuance/).
 
 **Expected reject (not a bug):** this CSR is RSA 1024. The gate must exit **3**
 (`rsa_key_size`). Use `tests/certificates/csrs/valid.csr` for an exit 0 demo.
@@ -89,7 +90,8 @@ neakam --csr tests/certificates/csrs/weak_key.csr
 - **Signature**: no SHA-1 or MD5; AlgorithmIdentifier allowlist on.
 - **Identity**: SAN required; internal DNS suffixes blocked (`.local`, `.internal`, `.intranet`); serial entropy on.
 - **Trust scope**: `public` (`trust.scope`). CA/B Forum controls that apply only to publicly-trusted TLS are assessed. `private` and `auto` report those controls as `not_applicable`. See [Trust scope](#trust-scope).
-- **Optional overlays** (off by default): DCV attestation, RFC 5280 extension and path profile, HSM/FIPS issuance attestation, crypto-transition targets, SCT presence, EKU profile, OPA/Rego gate, zlint and `openssl asn1parse`.
+- **Subscriber profile (on by default from 0.2.10):** Authority Key Identifier and Extended Key Usage (serverAuth). Supports evidence for CA/B Forum BR 7.1.2.7.6; not a full BR or RFC 5280 claim.
+- **Optional overlays** (off by default): DCV attestation, other RFC 5280 extension and path checks (end-entity-not-CA, key usage, SKI, path match), HSM/FIPS issuance attestation, crypto-transition targets, SCT presence, OPA/Rego gate, zlint and `openssl asn1parse`.
 - **API TLS posture** (`--mode apisec --allow-network --endpoint https://example.com`): live TLS version, weak-cipher, expiry and certificate checks. Off unless `--allow-network` is set. The check contacts only that host, times out, and does not follow redirects. A certificate verification failure (expired, not yet valid, hostname mismatch, self-signed, or unknown issuer / incomplete chain) is a finding on `endpoint_certificate_trust`, not a tool error. Neakam may then open one more connection to the same host and IP, with verification disabled, only to read expiry, key size, and signature algorithm. That certificate is not trusted. DNS failure, timeout, and connection refused stay errors.
 
 ### Coverage matrix
@@ -132,10 +134,12 @@ Stated plainly so the matrix above is not mistaken for full BR conformance.
 None of the following are implemented: revocation checking (CRL/OCSP), OCSP
 must-staple, RFC 5280 path validation, CN-in-SAN consistency,
 wildcard placement rules, and reserved or internal **IP addresses** in SANs
-(only DNS suffixes are checked). SCT presence, EKU profiles, and serial-number
-entropy exist as policy controls; SCT and EKU stay **off** on the default
-profile. Trust scope `auto` walks a supplied chain to one self-signed CA root.
-It does not fetch certificates and it does not check revocation.
+(only DNS suffixes are checked). SCT presence and serial-number entropy exist
+as policy controls; SCT stays **off** on the default profile. EKU (serverAuth)
+and Authority Key Identifier are **on** by default from 0.2.10 (supports
+evidence for BR 7.1.2.7.6). Trust scope `auto` walks a supplied chain to one
+self-signed CA root. It does not fetch certificates and it does not check
+revocation.
 
 ## Trust scope
 
@@ -309,8 +313,8 @@ action.yml              Composite GitHub Action
 
 ## Distribution status
 
-The GitHub Action, wheel, and sdist are published from the `v0.2.9` tag.
-Install the CLI with `pip install pki-compliance-gate==0.2.9`, then run
+The GitHub Action, wheel, and sdist are published from the `v0.2.10` tag.
+Install the CLI with `pip install pki-compliance-gate==0.2.10`, then run
 `neakam`. The PyPI distribution name is still `pki-compliance-gate`; renaming
 that project is a follow-up. Later GitHub releases reuse
 `.github/workflows/publish.yml` with PyPI trusted publishing (OIDC, no API

@@ -35,13 +35,14 @@ DEFAULT_DIR = REPO_ROOT / "tests" / "certificates"
 
 #: filename -> spec. Mirrors the CI fixture matrix in
 #: .github/workflows/compliance.yml; keep the two in step.
+#: From 0.2.10 the default profile requires AKI and EKU (serverAuth). Every
+#: regeneratable fixture includes both so fail cases stay attributable to their
+#: intended defect (sha1_cert.pem cannot be regenerated and still lacks EKU).
 FIXTURES: dict[str, CertSpec] = {
     "valid_cert.pem": CertSpec(validity_days=90),
     "long_validity_cert.pem": CertSpec(validity_days=500),
     "no_san_cert.pem": CertSpec(san_dns=()),
-    "internal_domain_cert.pem": CertSpec(
-        common_name="dev.local", san_dns=("dev.local",)
-    ),
+    "internal_domain_cert.pem": CertSpec(common_name="dev.local", san_dns=("dev.local",)),
     "weak_key_cert.pem": CertSpec(key="rsa1024", validity_days=90),
     # Locks in the two false negatives fixed in 0.2.0.
     "expired_cert.pem": CertSpec(starts_in_days=-400, validity_days=90),
@@ -98,10 +99,7 @@ def main(argv: list[str] | None = None) -> int:
         if (out_dir / filename).exists():
             print(f"kept  {out_dir / filename} (cannot be regenerated)")
 
-    print(
-        "\nIntentionally expired fixtures: "
-        + ", ".join(sorted(INTENTIONALLY_EXPIRED_FIXTURES))
-    )
+    print("\nIntentionally expired fixtures: " + ", ".join(sorted(INTENTIONALLY_EXPIRED_FIXTURES)))
     return 0
 
 

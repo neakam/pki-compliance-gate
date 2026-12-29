@@ -25,6 +25,9 @@ Policy evaluation behavior is controlled by `cabf_policy.yaml`.
 - `certificate.max_validity_days` (`int`) — legacy plain ceiling; still required and used when no schedule is present
 - `certificate.max_validity_schedule` (`list`, optional) — SC-081v3 dated phases (`effective`, `max_validity_days`); CAB-BR-6.3.2 selects the phase from certificate `notBefore`, or from CLI `--as-of` when that override is set
 - `certificate.require_san` (`bool`)
+- `certificate.require_eku` (`bool`, default `true` from 0.2.10) — serverAuth EKU; supports evidence for BR 7.1.2.7.6
+- `certificate.required_ekus` (`list[str]`, default `["1.3.6.1.5.5.7.3.1"]`)
+- `certificate.require_sct` (`bool`, default `false`)
 - `key.minimum_rsa_bits` (`int`)
 - `signature.prohibited_algorithms` (`list[str]`)
 - `domains.forbid_internal_names` (`bool`)
@@ -41,7 +44,7 @@ Policy evaluation behavior is controlled by `cabf_policy.yaml`.
 - `rfc5280.require_key_usage` (`bool`)
 - `rfc5280.required_key_usages` (`list[str]`)
 - `rfc5280.require_subject_key_identifier` (`bool`)
-- `rfc5280.require_authority_key_identifier` (`bool`)
+- `rfc5280.require_authority_key_identifier` (`bool`, default `true` from 0.2.10) — supports evidence for BR 7.1.2.7.6
 - `rfc5280.allowed_critical_extensions` (`list[str]`, extension OID allowlist)
 - `rfc5280.require_path_issuer_subject_match` (`bool`)
 - `rfc5280.require_path_aki_ski_match` (`bool`)
